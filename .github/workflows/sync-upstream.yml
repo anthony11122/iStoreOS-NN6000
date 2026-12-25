@@ -51,6 +51,12 @@ jobs:
 
           # 校验个性化设置仍在，避免自动合并把定制覆盖掉
           grep -q '^CONFIG_PACKAGE_luci-theme-maofan=y' config/nn6000.seed
+          grep -q '^CONFIG_PACKAGE_luci-app-adguardhome=y' config/nn6000.seed
+          grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' config/nn6000.seed
+          test -f files/etc/uci-defaults/95-nn6000-siderouter
+          test -f files/etc/config/openclash
+          test -f files/etc/config/AdGuardHome
+          grep -q "bypass_gateway_compatible '1'" files/etc/config/openclash
           ! grep -q '^CONFIG_PACKAGE_docker=y' config/nn6000.seed
           ! grep -q '^CONFIG_PACKAGE_tailscale=y' config/nn6000.seed
           ! grep -q '^CONFIG_PACKAGE_luci-app-tailscale-community=y' config/nn6000.seed

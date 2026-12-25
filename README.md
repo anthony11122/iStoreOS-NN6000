@@ -5,15 +5,18 @@
 
 ## 本 fork 定制（相对上游 wzdddyy/iStoreOS-NN6000）
 
-`master` 分支以上游为基线自动同步合并，仅保留以下三项个性化：
+`master` 分支以上游为基线自动同步合并，仅保留以下个性化：
 
 | 项目 | 说明 |
 | --- | --- |
+| 旁路由模式 | `95-nn6000-siderouter` 首次开机把 LAN 从 `192.168.100.1` 迁到 `10.23.5.3/24`，网关与 DNS 指向主路由 `10.23.5.1`，并关闭 LAN DHCP；已手工改过 LAN 的不覆盖 |
 | 移除 Docker | 去除 `docker`、`dockerd`、`luci-app-dockerman`、`luci-lib-docker`、`kmod-veth` |
 | 移除 Tailscale | 去除 `tailscale`、`luci-app-tailscale-community` 及中文翻译；WireGuard 等上游自带组件按上游保留 |
 | MaoFan 默认主题 | 固定 feed 引入 `luci-theme-maofan` + `luci-app-maofan` + `maofan-data` + `maofan-stun`，移除上游 Argon 相关 seed 项与 `99-argon-theme`；`99-maofan-theme` 设默认主题，升级保留用户自选主题（上游自带的 `luci-theme-argon` 包和 `luci-theme-bootstrap` 仅作为可选主题/LuCI 依赖保留） |
+| OpenClash | 预装 `luci-app-openclash 0.48.002` 及中文；默认 `files/etc/config/openclash` 开启 `bypass_gateway_compatible=1`（旁路由兼容），`enable=0`，不含任何个人订阅/密钥，刷机后在 LuCI 填订阅启用 |
+| AdGuardHome | 预装上游 `luci-app-adguardhome` 及中文；默认 `files/etc/config/AdGuardHome` 使用 `dnsmasq-upstream` 重定向、Web 端口 3001、`enabled=0`，不含任何预置管理密码，启用后在 LuCI 设置上游 DNS（如 `https://223.5.5.5/dns-query` 或 OpenClash DNS `127.0.0.1:7874`） |
 
-其余软件、网络配置（LAN `192.168.100.1`、WAN DHCP、IPv6 relay）、NSS 驱动、Lucky、wzupdate 在线更新等全部跟随上游。仓库与固件不内嵌任何宽带账号密码、VPN 密钥或个人凭据。
+其余软件、NSS 驱动、Lucky、wzupdate 在线更新等全部跟随上游。仓库与固件不内嵌任何宽带账号密码、VPN 密钥或个人凭据。
 
 ## 推荐分区
 
@@ -30,7 +33,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 管理地址 | http://192.168.100.1 |
+| 管理地址 | http://10.23.5.3（旁路由模式；首次开机从 `192.168.100.1` 迁移） |
 | 用户名 | root |
 | 密码 | 空 |
 

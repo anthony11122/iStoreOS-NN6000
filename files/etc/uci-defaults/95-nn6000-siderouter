@@ -1,0 +1,21 @@
+#!/bin/sh
+# NN6000 旁路由模式：仅在上游默认 LAN (192.168.100.1) 时迁移一次，
+# 已手工改过 LAN 地址的固件升级不会被覆盖。
+marker="$(uci -q get luci.main.nn6000_siderouter)"
+[ "$marker" = siderouter-v1 ] && exit 0
+
+cur="$(uci -q get network.lan.ipaddr)"
+case "$cur" in
+""|192.168.100.1)
+	uci -q set network.lan.ipaddr=10.23.5.3
+	uci -q set network.lan.netmask=255.255.255.0
+	uci -q set network.lan.gateway=10.23.5.1
+	uci -q set network.lan.dns='10.23.5.1'
+	uci -q set dhcp.lan.ignore=1
+	uci -q commit network
+	uci -q commit dhcp
+	;;
+esac
+uci -q set luci.main.nn6000_siderouter=siderouter-v1
+uci -q commit luci
+exit 0
