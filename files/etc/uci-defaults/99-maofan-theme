@@ -1,0 +1,16 @@
+#!/bin/sh
+# Fresh installs use MaoFan. Migrate the previous board defaults (Bootstrap /
+# Argon) once, while preserving another theme selected by the user across
+# upgrades.
+marker="$(uci -q get luci.main.nn6000_maofan_theme)"
+[ "$marker" = maofan-v1 ] && exit 0
+uci -q get luci.themes.Maofan >/dev/null || exit 0
+current="$(uci -q get luci.main.mediaurlbase)"
+case "$current" in
+""|/luci-static/bootstrap|/luci-static/argon)
+	uci -q set luci.main.mediaurlbase=/luci-static/maofan
+	;;
+esac
+uci -q set luci.main.nn6000_maofan_theme=maofan-v1
+uci -q commit luci
+exit 0

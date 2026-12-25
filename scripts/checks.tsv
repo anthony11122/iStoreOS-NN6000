@@ -14,7 +14,6 @@ has|qcom default nss-dp recovered|target/linux/qualcommax/Makefile|kmod-qca-nss-
 has|qcom default uboot-envtools recovered|target/linux/qualcommax/Makefile|uboot-envtools
 re|firmware build time stamp|files/etc/nn6000-build-time|^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$
 file|smartdns source staged to dl/|dl/smartdns-Release*.tar.gz|
-file|tailscale source staged to dl/|dl/tailscale-*.tar.gz|
 has|seed ships nss front-ends|R:config/nn6000.seed|CONFIG_PACKAGE_kmod-qca-nss-drv-bridge-mgr=y
 has|seed enables bridge feature|R:config/nn6000.seed|CONFIG_NSS_DRV_BRIDGE_ENABLE=y
 has|seed enables vlan feature|R:config/nn6000.seed|CONFIG_NSS_DRV_VLAN_ENABLE=y

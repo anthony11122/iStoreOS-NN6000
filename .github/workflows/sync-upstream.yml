@@ -1,0 +1,61 @@
+name: Sync upstream iStoreOS-NN6000
+
+# master 是唯一分支，以上游 wzdddyy/iStoreOS-NN6000 为基线自动同步合并；
+# 冲突一律以本仓库的个性化定制为准（-X ours），合并后校验定制项未丢失才推送。
+# 仅同步代码，不自动触发编译；需要发版时手动运行 istoreos-nn6000 build。
+
+on:
+  schedule:
+    - cron: '17 4 * * *'   # 每天 12:17 CST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-master
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Merge upstream while keeping customizations
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/wzdddyy/iStoreOS-NN6000.git
+          git fetch upstream main
+          base=$(git merge-base HEAD upstream/main)
+          up=$(git rev-parse upstream/main)
+          echo "fork:     $(git rev-parse HEAD)"
+          echo "upstream: $up"
+          echo "merge-base: $base"
+          if [ "$base" = "$up" ]; then
+            echo "already up to date"
+            exit 0
+          fi
+          echo "merging upstream/main with -X ours (customizations win)"
+          if ! git merge --no-edit -X ours upstream/main; then
+            echo "unresolved conflicts; aborting merge, needs manual review"
+            git merge --abort
+            exit 1
+          fi
+
+          # 校验个性化设置仍在，避免自动合并把定制覆盖掉
+          grep -q '^CONFIG_PACKAGE_luci-theme-maofan=y' config/nn6000.seed
+          ! grep -q '^CONFIG_PACKAGE_docker=y' config/nn6000.seed
+          ! grep -q '^CONFIG_PACKAGE_tailscale=y' config/nn6000.seed
+          ! grep -q '^CONFIG_PACKAGE_luci-app-tailscale-community=y' config/nn6000.seed
+          test -f files/etc/uci-defaults/99-maofan-theme
+          test ! -f files/etc/uci-defaults/99-argon-theme
+          grep -q '^src-git maofan ' scripts/apply-nn6000.sh
+          echo "customization checks passed; pushing $(git rev-parse --short HEAD)"
+          git push origin HEAD

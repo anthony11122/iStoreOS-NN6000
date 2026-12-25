@@ -3,6 +3,18 @@
 基于 [iStoreOS](https://github.com/istoreos) `25.12` 分支，适配 **Link NN6000 系列（IPQ6000，eMMC）** 
 内核分区 12m，带满血NSS驱动。固件支持在线更新。
 
+## 本 fork 定制（相对上游 wzdddyy/iStoreOS-NN6000）
+
+`master` 分支以上游为基线自动同步合并，仅保留以下三项个性化：
+
+| 项目 | 说明 |
+| --- | --- |
+| 移除 Docker | 去除 `docker`、`dockerd`、`luci-app-dockerman`、`luci-lib-docker`、`kmod-veth` |
+| 移除 Tailscale | 去除 `tailscale`、`luci-app-tailscale-community` 及中文翻译；不内置任何 VPN 客户端 |
+| MaoFan 默认主题 | 固定 feed 引入 `luci-theme-maofan` + `luci-app-maofan` + `maofan-data` + `maofan-stun`，移除 Argon；`99-maofan-theme` 设默认主题，升级保留用户自选主题（`luci-theme-bootstrap` 仅作 LuCI 依赖保留） |
+
+其余软件、网络配置（LAN `192.168.100.1`、WAN DHCP、IPv6 relay）、NSS 驱动、Lucky、wzupdate 在线更新等全部跟随上游。仓库与固件不内嵌任何宽带账号密码、VPN 密钥或个人凭据。
+
 ## 推荐分区
 
 需先刷入 GPT 分区镜像，再装固件：

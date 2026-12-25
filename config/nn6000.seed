@@ -46,8 +46,11 @@ CONFIG_PACKAGE_bash=y
 # CONFIG_PACKAGE_TAR_ZSTD is not set
 
 # --- Theme ------------------------------------------------------------------
-CONFIG_PACKAGE_luci-theme-argon=y
-CONFIG_PACKAGE_luci-app-argon-config=y
+# 默认 MaoFan 主题（移除 Argon）
+CONFIG_PACKAGE_luci-theme-maofan=y
+CONFIG_PACKAGE_luci-app-maofan=y
+CONFIG_PACKAGE_maofan-data=y
+CONFIG_PACKAGE_maofan-stun=y
 
 # --- Core LuCI --------------------------------------------------------------
 CONFIG_PACKAGE_luci=y
@@ -95,10 +98,6 @@ CONFIG_PACKAGE_luci-i18n-adguardhome-zh-cn=y
 
 # --- Common services --------------------------------------------------------
 CONFIG_PACKAGE_luci-app-upnp=y
-CONFIG_PACKAGE_luci-app-dockerman=y
-CONFIG_PACKAGE_luci-lib-docker=y
-CONFIG_PACKAGE_docker=y
-CONFIG_PACKAGE_dockerd=y
 CONFIG_PACKAGE_luci-app-filetransfer=y
 CONFIG_PACKAGE_luci-lib-fs=y
 CONFIG_PACKAGE_luci-app-tn-netports=y
@@ -124,8 +123,6 @@ CONFIG_PACKAGE_dnsmasq_full_conntrack=y
 CONFIG_PACKAGE_kmod-wireguard=y
 CONFIG_PACKAGE_wireguard-tools=y
 CONFIG_PACKAGE_luci-proto-wireguard=y
-CONFIG_PACKAGE_tailscale=y
-CONFIG_PACKAGE_luci-app-tailscale-community=y
 
 # --- QoS / DNS security -----------------------------------------------------
 CONFIG_PACKAGE_luci-app-sqm=y
@@ -153,9 +150,7 @@ CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-samba4-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-dockerman-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-argon-config-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-autoreboot-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-mini-diskmanager-zh-cn=y
 CONFIG_PACKAGE_zoneinfo-asia=y
@@ -174,7 +169,6 @@ CONFIG_PACKAGE_kmod-netlink-diag=y
 CONFIG_PACKAGE_kmod-sched-core=y
 CONFIG_PACKAGE_kmod-sched-bpf=y
 CONFIG_PACKAGE_kmod-xdp-sockets-diag=y
-CONFIG_PACKAGE_kmod-veth=y
 CONFIG_KERNEL_KALLSYMS=y
 CONFIG_KERNEL_XDP_SOCKETS=y
 CONFIG_KERNEL_DEBUG_INFO=y
@@ -244,5 +238,4 @@ CONFIG_NSS_DRV_VXLAN_ENABLE=y
 CONFIG_NSS_DRV_WIFIOFFLOAD_ENABLE=y
 CONFIG_NSS_DRV_WIFI_MESH_ENABLE=y
 
-# Docker macvlan NSS offload: ECM auto-enables ECM_INTERFACE_MACVLAN_ENABLE=y
 CONFIG_PACKAGE_kmod-macvlan=y

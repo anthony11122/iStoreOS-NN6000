@@ -138,6 +138,11 @@ else
 	echo "  ok    vendored packages/patches/scripts use LF line endings"
 fi
 
+# MaoFan feed must be registered BEFORE `./scripts/feeds update -a`
+MAOFAN_LINE='src-git maofan https://github.com/huladabang/luci-theme-maofan.git^9567391b59f43eb4e06151b61697de656cc37c48'
+grep -q '^src-git maofan ' "$TREE/feeds.conf.default" || printf '%s\n' "$MAOFAN_LINE" >> "$TREE/feeds.conf.default"
+echo "  ok    maofan feed registered in feeds.conf.default"
+
 echo
 echo "NN6000 port applied successfully."
 echo "Next steps (in $TREE):"
