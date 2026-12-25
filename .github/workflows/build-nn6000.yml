@@ -44,8 +44,18 @@ jobs:
         run: |
           set -o pipefail
           REF="${{ github.event.inputs.istoreos_ref }}"
-          echo "Cloning iStoreOS ref: $REF"
-          git clone --depth 1 -b "$REF" https://github.com/istoreos/istoreos.git "$GITHUB_WORKSPACE/istoreos"
+          echo "Fetching iStoreOS ref: $REF"
+          REPO=https://github.com/istoreos/istoreos.git
+          if git ls-remote --exit-code --heads "$REPO" "$REF" >/dev/null ||
+             git ls-remote --exit-code --tags "$REPO" "$REF" >/dev/null; then
+            git clone --depth 1 -b "$REF" "$REPO" "$GITHUB_WORKSPACE/istoreos"
+          else
+            mkdir -p "$GITHUB_WORKSPACE/istoreos"
+            git -C "$GITHUB_WORKSPACE/istoreos" init -q
+            git -C "$GITHUB_WORKSPACE/istoreos" remote add origin "$REPO"
+            git -C "$GITHUB_WORKSPACE/istoreos" fetch --depth 1 origin "$REF"
+            git -C "$GITHUB_WORKSPACE/istoreos" checkout -q FETCH_HEAD
+          fi
 
       - name: Collect build info
         id: info
