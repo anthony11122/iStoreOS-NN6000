@@ -31,6 +31,14 @@ rm -rf package/luci/luci-app-adguardhome/.git \
 	package/luci/luci-app-adguardhome/.github \
 	package/luci/luci-app-adguardhome/assets
 
+# iStoreOS luci feed 不含 luci-app-openclash，从 ImmortalWrt 25.12 luci feed 稀疏检出单个包
+rm -rf package/luci/luci-app-openclash .openclash-src
+GIT_TERMINAL_PROMPT=0 git clone --depth 1 --filter=blob:none --sparse \
+	-b openwrt-25.12 https://github.com/immortalwrt/luci.git .openclash-src
+(cd .openclash-src && git sparse-checkout set applications/luci-app-openclash)
+cp -r .openclash-src/applications/luci-app-openclash package/luci/luci-app-openclash
+rm -rf .openclash-src
+
 rm -rf package/ghboost
 GIT_TERMINAL_PROMPT=0 git clone --depth 1 \
 	https://github.com/wzdddyy/luci-app-ghboost.git \
