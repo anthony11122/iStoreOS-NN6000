@@ -9,7 +9,7 @@
 
 | 项目 | 说明 |
 | --- | --- |
-| 旁路由模式 | `95-nn6000-siderouter` 首次开机把 LAN 从 `192.168.100.1` 迁到 `10.23.5.3/24`，网关与 DNS 指向主路由 `10.23.5.1`，并关闭 LAN DHCP；已手工改过 LAN 的不覆盖 |
+| 旁路由模式 | 首次开机默认开启：`95-nn6000-siderouter` 关闭 LAN DHCP/DHCPv6/RA/NDP、LAN IPv6 与 NSS ECM 加速；把主路由 LAN 接到 NN6000 WAN 口，热插拔脚本按 WAN 租约自动把 LAN 设为主路由同网段 `.3`（冲突则 `.254`）、网关/DNS 指向主路由、WAN 仅用于发现不再走默认路由。不写死网段；设 `luci.main.nn6000_siderouter=disabled` 可关闭 |
 | 移除 Docker | 去除 `docker`、`dockerd`、`luci-app-dockerman`、`luci-lib-docker`、`kmod-veth` |
 | 移除 Tailscale | 去除 `tailscale`、`luci-app-tailscale-community` 及中文翻译；WireGuard 等上游自带组件按上游保留 |
 | MaoFan 默认主题 | 固定 feed 引入 `luci-theme-maofan` + `luci-app-maofan` + `maofan-data` + `maofan-stun`，移除上游 Argon 相关 seed 项与 `99-argon-theme`；`99-maofan-theme` 设默认主题，升级保留用户自选主题（上游自带的 `luci-theme-argon` 包和 `luci-theme-bootstrap` 仅作为可选主题/LuCI 依赖保留） |
@@ -33,7 +33,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 管理地址 | http://10.23.5.3（旁路由模式；首次开机从 `192.168.100.1` 迁移） |
+| 管理地址 | http://192.168.100.1（首次开机默认）；旁路由自动配置后变为主路由同网段 `.3`，如主路由 `192.168.100.1` → http://192.168.100.3 |
 | 用户名 | root |
 | 密码 | 空 |
 

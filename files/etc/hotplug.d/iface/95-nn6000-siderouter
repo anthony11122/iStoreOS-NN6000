@@ -1,0 +1,50 @@
+#!/bin/sh
+# NN6000 旁路由模式（自动从 WAN DHCP 租约推导主路由网段）
+# 首次开机时把主路由 LAN 口接到 NN6000 的 WAN 口，WAN 拿到租约后：
+#   - LAN 设为主路由同网段 .3（冲突则 .254）
+#   - 网关 / DNS 指向主路由
+#   - WAN 关闭默认路由，仅保留用于发现，不参与 NAT 转发
+[ "$ACTION" = "ifup" ] && [ "$INTERFACE" = "wan" ] || exit 0
+[ "$(uci -q get luci.main.nn6000_siderouter)" = "siderouter-v2" ] || exit 0
+[ "$(uci -q get luci.main.nn6000_siderouter_applied)" = "1" ] && exit 0
+
+eval "$(ifstatus wan 2>/dev/null | jsonfilter \
+	-e 'gw=@.route[@.target="0.0.0.0"].nexthop' \
+	-e 'mask=@.ipv4-address[0].mask' \
+	-e 'dns=@.dns-server[0]')" 2>/dev/null
+gw="${gw:-$gateway}"
+dns="${dns:-$gw}"
+mask="${mask:-24}"
+
+[ -n "$gw" ] || exit 0
+[ "$gw" != "0.0.0.0" ] || exit 0
+
+case "$mask" in
+	16) nm='255.255.0.0' ;;
+	25) nm='255.255.255.128' ;;
+	26) nm='255.255.255.192' ;;
+	27) nm='255.255.255.224' ;;
+	28) nm='255.255.255.240' ;;
+	*)  nm='255.255.255.0' ;;
+esac
+
+prefix="${gw%.*}"
+ip="${prefix}.3"
+[ "$ip" = "$gw" ] && ip="${prefix}.254"
+wanip="$(ifstatus wan 2>/dev/null | jsonfilter -e '@.ipv4-address[0].address')"
+[ "$ip" = "$wanip" ] && ip="${prefix}.254"
+
+uci -q batch <<-EOF
+	set network.lan.ipaddr="$ip"
+	set network.lan.netmask="$nm"
+	set network.lan.gateway="$gw"
+	delete network.lan.dns
+	add_list network.lan.dns="$dns"
+	set network.wan.defaultroute='0'
+	set luci.main.nn6000_siderouter_applied='1'
+	commit network
+	commit luci
+EOF
+
+/etc/init.d/network restart >/dev/null 2>&1
+exit 0

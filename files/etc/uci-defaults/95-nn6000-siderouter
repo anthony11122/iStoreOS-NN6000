@@ -1,21 +1,38 @@
 #!/bin/sh
-# NN6000 旁路由模式：仅在上游默认 LAN (192.168.100.1) 时迁移一次，
-# 已手工改过 LAN 地址的固件升级不会被覆盖。
+# NN6000 旁路由模式（首次开机准备阶段）
+# 关闭 LAN 侧 DHCPv4/DHCPv6/RA/NDP、LAN IPv6 与 NSS ECM 硬件加速；
+# LAN IP / 网关 / DNS 由 /etc/hotplug.d/iface/95-nn6000-siderouter
+# 在 WAN 口拿到主路由地址后自动推导，不写死任何网段。
 marker="$(uci -q get luci.main.nn6000_siderouter)"
-[ "$marker" = siderouter-v1 ] && exit 0
+[ "$marker" = "siderouter-v2" ] && exit 0
+[ "$marker" = "disabled" ] && exit 0
 
-cur="$(uci -q get network.lan.ipaddr)"
-case "$cur" in
-""|192.168.100.1)
-	uci -q set network.lan.ipaddr=10.23.5.3
-	uci -q set network.lan.netmask=255.255.255.0
-	uci -q set network.lan.gateway=10.23.5.1
-	uci -q set network.lan.dns='10.23.5.1'
-	uci -q set dhcp.lan.ignore=1
-	uci -q commit network
-	uci -q commit dhcp
-	;;
-esac
-uci -q set luci.main.nn6000_siderouter=siderouter-v1
+uci -q set luci.main.nn6000_siderouter='siderouter-v2'
+uci -q delete luci.main.nn6000_siderouter_applied
 uci -q commit luci
+
+uci -q batch <<-EOF
+	delete network.wan6
+	delete dhcp.wan.master
+	delete dhcp.wan.ra
+	delete dhcp.wan.dhcpv6
+	delete dhcp.wan.ndp
+	commit network
+	commit dhcp
+EOF
+
+uci -q set dhcp.lan.ignore='1'
+uci -q set dhcp.lan.ra='disabled'
+uci -q set dhcp.lan.dhcpv6='disabled'
+uci -q set dhcp.lan.ndp='disabled'
+uci -q set network.lan.ipv6='0'
+uci -q delete network.lan.ip6assign
+uci -q commit dhcp
+uci -q commit network
+
+# 旁路由同网段转发不走 NSS ECM；避免非对称路由被 rp_filter 丢弃
+/etc/init.d/odhcpd disable >/dev/null 2>&1
+/etc/init.d/qca-nss-ecm disable >/dev/null 2>&1
+sysctl -w net.ipv4.conf.all.rp_filter=0 >/dev/null 2>&1
+sysctl -w net.ipv4.conf.br-lan.rp_filter=0 >/dev/null 2>&1
 exit 0

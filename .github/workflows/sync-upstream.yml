@@ -54,6 +54,7 @@ jobs:
           grep -q '^CONFIG_PACKAGE_luci-app-adguardhome=y' config/nn6000.seed
           grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' config/nn6000.seed
           test -f files/etc/uci-defaults/95-nn6000-siderouter
+          test -f files/etc/hotplug.d/iface/95-nn6000-siderouter
           test -f files/etc/config/openclash
           test -f files/etc/config/AdGuardHome
           grep -q "bypass_gateway_compatible '1'" files/etc/config/openclash
