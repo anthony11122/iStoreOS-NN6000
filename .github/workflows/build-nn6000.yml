@@ -1,6 +1,8 @@
 name: istoreos-nn6000 build
 
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
     inputs:
       istoreos_ref:
