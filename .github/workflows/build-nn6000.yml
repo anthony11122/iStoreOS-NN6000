@@ -6,7 +6,8 @@ on:
       istoreos_ref:
         description: "iStoreOS git ref (branch/tag) to build on"
         required: true
-        default: "istoreos-25.12"
+        # Pinned to kernel 6.12.112; istoreos-25.12 HEAD (6.12.122) breaks qca-nss-ecm patch
+        default: "111a9805445a88833c40d38b628fa0dfd02060c8"
       publish_release:
         description: "Publish firmware as a GitHub Release after a successful build"
         required: true
