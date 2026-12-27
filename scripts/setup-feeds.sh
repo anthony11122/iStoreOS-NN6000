@@ -14,6 +14,10 @@ REPO_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 cd "$TREE"
 
 rm -rf feeds/luci/applications/luci-app-ttyd \
+	feeds/luci/applications/luci-app-sqm \
+	feeds/luci/applications/luci-app-upnp \
+	feeds/luci/applications/luci-app-package-manager \
+	feeds/luci/applications/luci-app-autoreboot \
 	feeds/luci/applications/luci-app-hd-idle \
 	feeds/luci/applications/luci-app-samba4 \
 	feeds/luci/applications/luci-app-smartdns \
