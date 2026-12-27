@@ -39,6 +39,44 @@ GIT_TERMINAL_PROMPT=0 git clone --depth 1 --filter=blob:none --sparse \
 cp -r .openclash-src/applications/luci-app-openclash package/luci/luci-app-openclash
 rm -rf .openclash-src
 
+rm -rf package/ghboost
+GIT_TERMINAL_PROMPT=0 git clone --depth 1 \
+	https://github.com/wzdddyy/luci-app-ghboost.git \
+	package/ghboost
+rm -rf package/ghboost/.git package/ghboost/.github
+
+# Explicitly source the retained plugins from upstream GitHub repos, not iStore feeds.
+# openwrt/luci: SQM, UPnP, Package Manager
+for app in luci-app-sqm luci-app-upnp luci-app-package-manager; do
+	rm -rf "package/luci/$app"
+	done
+TREE_OWL=$(mktemp -d)
+GIT_TERMINAL_PROMPT=0 git clone --depth 1 --filter=blob:none --sparse \
+	-b openwrt-25.12 https://github.com/openwrt/luci.git "$TREE_OWL"
+(cd "$TREE_OWL" && git sparse-checkout set \
+	applications/luci-app-sqm applications/luci-app-upnp applications/luci-app-package-manager)
+for app in luci-app-sqm luci-app-upnp luci-app-package-manager; do
+	cp -r "$TREE_OWL/applications/$app" "package/luci/$app"
+	done
+rm -rf "$TREE_OWL"
+
+# immortalwrt/luci: Autoreboot
+TREE_IWT=$(mktemp -d)
+GIT_TERMINAL_PROMPT=0 git clone --depth 1 --filter=blob:none --sparse \
+	-b openwrt-25.12 https://github.com/immortalwrt/luci.git "$TREE_IWT"
+(cd "$TREE_IWT" && git sparse-checkout set applications/luci-app-autoreboot)
+cp -r "$TREE_IWT/applications/luci-app-autoreboot" package/luci/luci-app-autoreboot
+rm -rf "$TREE_IWT"
+
+# gdy666/luci-app-lucky: Lucky + its LuCI app
+TREE_LUCKY=$(mktemp -d)
+GIT_TERMINAL_PROMPT=0 git clone --depth 1 --filter=blob:none --sparse \
+	-b main https://github.com/gdy666/luci-app-lucky.git "$TREE_LUCKY"
+(cd "$TREE_LUCKY" && git sparse-checkout set luci-app-lucky lucky)
+cp -r "$TREE_LUCKY/luci-app-lucky" package/luci/luci-app-lucky
+cp -r "$TREE_LUCKY/lucky" package/luci/lucky
+rm -rf "$TREE_LUCKY"
+
 for p in "$REPO_DIR"/patches/*.patch; do
 	patch -p1 -i "$p"
 done
@@ -53,4 +91,9 @@ if [ -f "$LUCI_ZH_PO" ]; then
 			printf '\nmsgid "%s"\nmsgstr "%s"\n' "$_msgid" "$_msgstr" >> "$LUCI_ZH_PO"
 		fi
 	done
+fi
+
+UPNP_ZH_PO=feeds/luci/applications/luci-app-upnp/po/zh_Hans/upnp.po
+if [ -f "$UPNP_ZH_PO" ]; then
+	sed -i '/^msgid "UPnP IGD & PCP"$/,/^msgstr /s/^msgstr .*/msgstr "端口映射"/' "$UPNP_ZH_PO"
 fi

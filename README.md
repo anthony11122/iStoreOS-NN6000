@@ -10,7 +10,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 旁路由模式 | 首次开机默认开启：`95-nn6000-siderouter` 关闭 LAN DHCP/DHCPv6/RA/NDP、LAN IPv6 与 NSS ECM 加速；把主路由 LAN 接到 NN6000 WAN 口，热插拔脚本按 WAN 租约自动把 LAN 设为主路由同网段 `.3`（冲突则 `.254`）、网关/DNS 指向主路由、WAN 仅用于发现不再走默认路由。不写死网段；设 `luci.main.nn6000_siderouter=disabled` 可关闭 |
-| 插件精简 | 仅保留 AdGuardHome、OpenClash、Tailscale(v2.0.4)、MaoFan、TN NetPorts；移除 store、package-manager、wzupdate、ghboost、lucky、quickstart、ttyd、samba4、smartdns、sqm、upnp、hd-idle、mini-diskmanager、autoreboot、filetransfer、dockerman 等全部 iStore 插件及对应源码/默认配置 |
+| 插件精简 | 保留 .235 在用的 AdGuardHome、OpenClash、Tailscale(v2.0.4)、MaoFan、TN NetPorts，以及指定保留的 SQM、UPnP、Lucky、Package Manager、ghboost、Autoreboot（这 6 个全部由 setup-feeds.sh 从上游 GitHub 仓库拉取，不走 iStore 源）；移除 store、wzupdate、quickstart、ttyd、samba4、smartdns、hd-idle、mini-diskmanager、filetransfer、dockerman 等其余 iStore 插件 |
 | 主题 | 内置并默认启用 `luci-theme-carbon 1.2.6`（`99-carbon-theme` 设默认，升级保留用户自选主题），同时保留 `luci-theme-maofan` + `luci-app-maofan` + `maofan-data` + `maofan-stun` |
 | Tailscale | 直接内置 `whzhni1/luci-app-tailscale 2.0.4` + 中文包（`files/` 预置程序与启动脚本，含 `usr/bin/tailscale` 与 `/etc/rc.d/S95tailscale`）；默认 `enabled=1`、不预置任何节点密钥/账号，首次开机按 LuCI 引导登录；内核二进制由插件核心页在线下载 |
 | OpenClash | 预装 `luci-app-openclash 0.48.002` 及中文；默认 `files/etc/config/openclash` 开启 `bypass_gateway_compatible=1`（旁路由兼容），`enable=0`，不含任何个人订阅/密钥，刷机后在 LuCI 填订阅启用 |
@@ -47,6 +47,12 @@
 | MaoFan | luci-app-maofan / luci-theme-maofan | 猫点饭面板与主题 |
 | Carbon | luci-theme-carbon (v1.2.6) | 默认主题，跟随浅色/深色模式 |
 | TN NetPorts | luci-app-tn-netports | NN6000 网口状态概览 |
+| SQM | luci-app-sqm | 智能队列管理（缓冲膨胀控制） |
+| UPnP | luci-app-upnp | UPnP IGD / PCP 端口映射 |
+| Lucky | luci-app-lucky | 端口转发 + 反向代理 + DDNS + Web 服务 + 网络唤醒 |
+| Package Manager | luci-app-package-manager | APK 包管理界面 |
+| ghboost | luci-app-ghboost | GitHub 访问优化 |
+| Autoreboot | luci-app-autoreboot | 定时重启 |
 
 ## 目录结构
 

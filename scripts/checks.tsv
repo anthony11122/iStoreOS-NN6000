@@ -25,3 +25,6 @@ has|netports version label hidden|files/etc/uci-defaults/99-netports-overview|NN
 has|Carbon theme shipped|R:files/www/luci-static/carbon/carbon.css|/*
 has|Carbon default theme uci-default|R:files/etc/uci-defaults/99-carbon-theme|/luci-static/carbon
 has|Tailscale app shipped|R:files/usr/libexec/rpcd/tailscale|getStatus
+has|sqm/upnp/package-manager from upstream openwrt/luci|R:scripts/setup-feeds.sh|https://github.com/openwrt/luci.git
+has|lucky from upstream gdy666|R:scripts/setup-feeds.sh|https://github.com/gdy666/luci-app-lucky.git
+has|autoreboot from upstream immortalwrt/luci|R:scripts/setup-feeds.sh|https://github.com/immortalwrt/luci.git
