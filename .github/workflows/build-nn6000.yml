@@ -225,15 +225,31 @@ jobs:
             release-artifacts/*.bin
             release-artifacts/*.manifest
           body: |
-            ## iStoreOS LINK_NN6000 Firmware
+            ## LINK_NN6000 固件发布
 
-            - **目标设备**: LINK_NN6000
-            - **平台**: qualcommax/ipq60xx (ipq6000)
-            - **iStoreOS 分支**: ${{ steps.info.outputs.distrib_full }}
-            - **iStoreOS 提交**: ${{ steps.info.outputs.commit_hash }} (${{ steps.info.outputs.commit_date }})
-            - **内核版本**: ${{ steps.info.outputs.kernel_version }}
-            - **编译日期**: ${{ steps.ts.outputs.human }}
+            - **编译时间**：${{ steps.ts.outputs.human }}（北京时间）
+            - **目标设备**：LINK_NN6000 v1 / v2（各含 Wi-Fi 与无 Wi-Fi 版本）
+            - **固件平台**：qualcommax / ipq60xx（IPQ6000，eMMC，内核分区 12M，满血 NSS 驱动）
+            - **上游版本**：${{ steps.info.outputs.distrib_full }}
+            - **上游提交**：${{ steps.info.outputs.commit_hash }}（${{ steps.info.outputs.commit_date }}）
+            - **内核版本**：${{ steps.info.outputs.kernel_version }}
+            - **构建来源**：port commit `${{ github.sha }}` · Actions #${{ github.run_number }}
 
+            ### 镜像选择
+
+            每个型号提供两个镜像，按文件名区分：
+
+            - `*-squashfs-factory.bin`：首次刷机，或从其他系统刷入
+            - `*-squashfs-sysupgrade.bin`：已在运行本固件时通过 LuCI 升级
+
+            型号列表：`link_nn6000-v1`、`link_nn6000-v1-nowifi`、`link_nn6000-v2`、`link_nn6000-v2-nowifi`。
+            刷机前务必核对 v1 / v2，不要混刷；`nowifi` 版本不含无线驱动。
+
+            ### 校验与说明
+
+            - 附件中的 `.manifest` 列出固件包含的全部软件包及版本，可用于比对。
+            - 固件已通过构建后的 `verify-artifacts.sh` 校验（文件存在性、镜像头、sha256sums）。
+            - 本发布由 `istoreos-nn6000 build` 自动构建并推送，构建日志见对应 Actions run。
       - name: Cleanup Old Versions
         continue-on-error: true
         env:
