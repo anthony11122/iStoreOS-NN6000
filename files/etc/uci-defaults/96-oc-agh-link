@@ -1,9 +1,10 @@
 #!/bin/sh
 # OpenClash <-> AdGuardHome linkage defaults:
-# - persist fake-ip mappings across restarts so cached answers never go stale
 # - keep dnsmasq forwarding to AdGuardHome and AdGuardHome forwarding to Clash DNS
 # - disable AdGuardHome DNS cache to avoid caching Clash fake-ip answers
-uci -q set openclash.config.store_fakeip='1'
+# Keep store_fakeip off: with store-fake-ip enabled mihomo dials 198.18.x directly
+# for DIRECT rules, breaking domestic sites; AGH cache is disabled instead.
+uci -q set openclash.config.store_fakeip='0'
 uci -q set openclash.config.custom_fakeip_filter='1'
 uci -q commit openclash
 
