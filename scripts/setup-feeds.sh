@@ -90,9 +90,18 @@ rm -rf "$TREE_LUCKY"
 # Bake OpenClash runtime data into the firmware image (no first-boot download).
 OC_DIR="$TREE/files/etc/openclash"
 mkdir -p "$OC_DIR/core"
-curl -fsSL --retry 3 -m 180 \
-	https://raw.githubusercontent.com/vernesong/OpenClash/core/master/smart/clash-linux-arm64.tar.gz \
-	-o /tmp/clash-smart.tar.gz
+rm -rf /tmp/oc-core-src /tmp/clash-smart /tmp/clash-smart.tar.gz
+GIT_TERMINAL_PROMPT=0 git clone --depth 1 --filter=blob:none --sparse \
+	-b core https://github.com/vernesong/OpenClash.git /tmp/oc-core-src
+(cd /tmp/oc-core-src && git sparse-checkout set master/smart)
+if [ -f /tmp/oc-core-src/master/smart/clash-linux-arm64.tar.gz ]; then
+	cp /tmp/oc-core-src/master/smart/clash-linux-arm64.tar.gz /tmp/clash-smart.tar.gz
+else
+	curl -fsSL --retry 3 -m 180 \
+		https://raw.githubusercontent.com/vernesong/OpenClash/core/master/smart/clash-linux-arm64.tar.gz \
+		-o /tmp/clash-smart.tar.gz
+fi
+rm -rf /tmp/oc-core-src
 mkdir -p /tmp/clash-smart
 tar -xzf /tmp/clash-smart.tar.gz -C /tmp/clash-smart
 CLASH_BIN=$(find /tmp/clash-smart -type f -size +5M | head -1)
@@ -101,9 +110,13 @@ cp "$CLASH_BIN" "$OC_DIR/core/clash_meta"
 chmod 0755 "$OC_DIR/core/clash_meta"
 rm -rf /tmp/clash-smart /tmp/clash-smart.tar.gz
 curl -fsSL --retry 3 -m 180 -o "$OC_DIR/Country.mmdb" \
-	https://raw.githubusercontent.com/alecthw/mmdb_china_ip_list/release/lite/Country.mmdb
+	https://raw.githubusercontent.com/alecthw/mmdb_china_ip_list/release/lite/Country.mmdb \
+	|| curl -fsSL --retry 3 -m 180 -o "$OC_DIR/Country.mmdb" \
+		https://cdn.jsdelivr.net/gh/alecthw/mmdb_china_ip_list@release/lite/Country.mmdb
 curl -fsSL --retry 3 -m 180 -o "$OC_DIR/GeoSite.dat" \
-	https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat
+	https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat \
+	|| curl -fsSL --retry 3 -m 180 -o "$OC_DIR/GeoSite.dat" \
+		https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/geosite.dat
 for f in "$OC_DIR/core/clash_meta" "$OC_DIR/Country.mmdb" "$OC_DIR/GeoSite.dat"; do
 	[ -s "$f" ] || { echo "missing baked OpenClash file: $f" >&2; exit 1; }
 done
