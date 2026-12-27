@@ -87,6 +87,28 @@ cp -r "$TREE_LUCKY/luci-app-lucky" package/luci/luci-app-lucky
 cp -r "$TREE_LUCKY/lucky" package/luci/lucky
 rm -rf "$TREE_LUCKY"
 
+# Bake OpenClash runtime data into the firmware image (no first-boot download).
+OC_DIR="$TREE/files/etc/openclash"
+mkdir -p "$OC_DIR/core"
+curl -fsSL --retry 3 -m 180 \
+	https://raw.githubusercontent.com/vernesong/OpenClash/core/master/smart/clash-linux-arm64.tar.gz \
+	-o /tmp/clash-smart.tar.gz
+mkdir -p /tmp/clash-smart
+tar -xzf /tmp/clash-smart.tar.gz -C /tmp/clash-smart
+CLASH_BIN=$(find /tmp/clash-smart -type f -size +5M | head -1)
+[ -n "$CLASH_BIN" ] || { echo "clash smart core archive has no binary" >&2; exit 1; }
+cp "$CLASH_BIN" "$OC_DIR/core/clash_meta"
+chmod 0755 "$OC_DIR/core/clash_meta"
+rm -rf /tmp/clash-smart /tmp/clash-smart.tar.gz
+curl -fsSL --retry 3 -m 180 -o "$OC_DIR/Country.mmdb" \
+	https://raw.githubusercontent.com/alecthw/mmdb_china_ip_list/release/lite/Country.mmdb
+curl -fsSL --retry 3 -m 180 -o "$OC_DIR/GeoSite.dat" \
+	https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat
+for f in "$OC_DIR/core/clash_meta" "$OC_DIR/Country.mmdb" "$OC_DIR/GeoSite.dat"; do
+	[ -s "$f" ] || { echo "missing baked OpenClash file: $f" >&2; exit 1; }
+done
+echo "baked OpenClash core: $(wc -c < "$OC_DIR/core/clash_meta") bytes"
+
 for p in "$REPO_DIR"/patches/*.patch; do
 	patch -p1 -i "$p"
 done

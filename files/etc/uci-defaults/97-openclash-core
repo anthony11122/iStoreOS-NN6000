@@ -1,0 +1,14 @@
+#!/bin/sh
+# Point OpenClash at the baked-in Meta kernel so it works out of the box
+# without downloading the core or geo databases on first boot.
+[ -f /etc/openclash/core/clash_meta ] || exit 0
+
+chmod 0755 /etc/openclash/core/clash_meta
+ln -sfn /etc/openclash/core/clash_meta /etc/openclash/clash
+uci -q set openclash.config.core_version='linux-arm64'
+uci -q set openclash.config.core_type='Smart'
+uci -q set openclash.config.yacd_type='Meta'
+uci -q set openclash.config.update='0'
+uci -q set openclash.config.auto_update='0'
+uci -q commit openclash
+exit 0

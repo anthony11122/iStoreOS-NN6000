@@ -39,6 +39,9 @@
 
 ## 内置软件
 
+- OpenClash 内置 Mihomo Meta 内核（`linux-arm64`）及 `Country.mmdb` / `GeoSite.dat` / IP 路由集，首次开机无需联网下载即可使用。
+- Lucky 首次开机修复 `/usr/bin/lucky` 与 `/etc/config/lucky.daji` 的 overlay 权限，避免启用或新增配置时提示“没有权限”。
+
 | 软件 | 包名 | 说明 |
 | --- | --- | --- |
 | AdGuardHome | luci-app-adguardhome | 广告过滤 DNS 服务器（原生 :3001） |

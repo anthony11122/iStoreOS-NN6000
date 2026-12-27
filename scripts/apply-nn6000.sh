@@ -58,6 +58,7 @@ for _base in "$TREE/files" "$TREE/package/luci"; do
 		   -o -path '*/etc/hotplug.d/*' -o -path '*/usr/libexec/*' \
 		   -o -path '*/usr/bin/*' -o -path '*/files/*.init' \
 		   -o -path '*/files/*.hotplug' -o -path '*/files/*.uci-default' \
+		   -o -path '*/etc/openclash/core/*' \
 		   -o -name dhcpvalid.sh \) \
 		-exec chmod 0755 {} + 2>/dev/null || true
 done

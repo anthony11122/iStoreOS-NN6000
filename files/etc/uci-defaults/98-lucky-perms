@@ -1,0 +1,29 @@
+#!/bin/sh
+# Make Lucky's core and config directory writable on overlayfs.
+# Lucky's core installer calls chmod()/io.open("wb") on /usr/bin/lucky and
+# creates files under /etc/config/lucky.daji; on a read-only lowerdir or with
+# wrong ownership this fails with "permission denied" when enabling Lucky.
+[ -f /etc/config/lucky ] || exit 0
+
+umask 022
+mkdir -p /etc/config/lucky.daji /usr/share/lucky
+chown root:root /etc/config/lucky.daji /usr/share/lucky /etc/config/lucky
+chmod 0755 /etc/config/lucky.daji /usr/share/lucky
+chmod 0644 /etc/config/lucky
+
+# Copy-up /usr/bin/lucky into the overlay upperdir so runtime core updates
+# can overwrite/chmod it. Lucky's safe_target() requires a regular root-owned
+# file (not a symlink) with no group/other write bits on parent directories.
+if [ -L /usr/bin/lucky ]; then
+	rm -f /usr/bin/lucky
+	: > /usr/bin/lucky
+elif [ -f /usr/bin/lucky ]; then
+	tmp=$(mktemp /tmp/.lucky-copyup.XXXXXX)
+	cat /usr/bin/lucky > "$tmp" && cat "$tmp" > /usr/bin/lucky
+	rm -f "$tmp"
+else
+	: > /usr/bin/lucky
+fi
+chown root:root /usr/bin/lucky
+chmod 0755 /usr/bin/lucky
+exit 0
