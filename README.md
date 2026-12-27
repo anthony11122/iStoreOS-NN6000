@@ -5,18 +5,18 @@
 
 ## 本 fork 定制（相对上游 wzdddyy/iStoreOS-NN6000）
 
-`master` 分支以上游为基线自动同步合并，仅保留以下个性化：
+`master` 分支以上游为基线，仅保留 10.23.5.235 实际在用的插件与主题，其余 iStore/iStoreOS 插件已全部清理：
 
 | 项目 | 说明 |
 | --- | --- |
 | 旁路由模式 | 首次开机默认开启：`95-nn6000-siderouter` 关闭 LAN DHCP/DHCPv6/RA/NDP、LAN IPv6 与 NSS ECM 加速；把主路由 LAN 接到 NN6000 WAN 口，热插拔脚本按 WAN 租约自动把 LAN 设为主路由同网段 `.3`（冲突则 `.254`）、网关/DNS 指向主路由、WAN 仅用于发现不再走默认路由。不写死网段；设 `luci.main.nn6000_siderouter=disabled` 可关闭 |
-| 移除 Docker | 去除 `docker`、`dockerd`、`luci-app-dockerman`、`luci-lib-docker`、`kmod-veth` |
-| 移除 Tailscale | 去除 `tailscale`、`luci-app-tailscale-community` 及中文翻译；WireGuard 等上游自带组件按上游保留 |
-| MaoFan 默认主题 | 固定 feed 引入 `luci-theme-maofan` + `luci-app-maofan` + `maofan-data` + `maofan-stun`，移除上游 Argon 相关 seed 项与 `99-argon-theme`；`99-maofan-theme` 设默认主题，升级保留用户自选主题（上游自带的 `luci-theme-argon` 包和 `luci-theme-bootstrap` 仅作为可选主题/LuCI 依赖保留） |
+| 插件精简 | 仅保留 AdGuardHome、OpenClash、Tailscale(v2.0.4)、MaoFan、TN NetPorts；移除 store、package-manager、wzupdate、ghboost、lucky、quickstart、ttyd、samba4、smartdns、sqm、upnp、hd-idle、mini-diskmanager、autoreboot、filetransfer、dockerman 等全部 iStore 插件及对应源码/默认配置 |
+| 主题 | 内置并默认启用 `luci-theme-carbon 1.2.6`（`99-carbon-theme` 设默认，升级保留用户自选主题），同时保留 `luci-theme-maofan` + `luci-app-maofan` + `maofan-data` + `maofan-stun` |
+| Tailscale | 直接内置 `whzhni1/luci-app-tailscale 2.0.4` + 中文包（`files/` 预置程序与启动脚本，含 `usr/bin/tailscale` 与 `/etc/rc.d/S95tailscale`）；默认 `enabled=1`、不预置任何节点密钥/账号，首次开机按 LuCI 引导登录；内核二进制由插件核心页在线下载 |
 | OpenClash | 预装 `luci-app-openclash 0.48.002` 及中文；默认 `files/etc/config/openclash` 开启 `bypass_gateway_compatible=1`（旁路由兼容），`enable=0`，不含任何个人订阅/密钥，刷机后在 LuCI 填订阅启用 |
 | AdGuardHome | 预装上游 `luci-app-adguardhome` 及中文；默认 `files/etc/config/AdGuardHome` 使用 `dnsmasq-upstream` 重定向、Web 端口 3001、`enabled=0`，不含任何预置管理密码，启用后在 LuCI 设置上游 DNS（如 `https://223.5.5.5/dns-query` 或 OpenClash DNS `127.0.0.1:7874`） |
 
-其余软件、NSS 驱动、Lucky、wzupdate 在线更新等全部跟随上游。仓库与固件不内嵌任何宽带账号密码、VPN 密钥或个人凭据。
+仓库与固件不内嵌任何宽带账号密码、VPN 密钥或个人凭据。
 
 ## 推荐分区
 
@@ -41,25 +41,12 @@
 
 | 软件 | 包名 | 说明 |
 | --- | --- | --- |
-| store | luci-app-store | store商店 |
-| dockerman | luci-app-dockerman | Docker 容器管理 |
-| quickstart | luci-app-quickstart | 开机向导，自动配置上网 |
-| autoreboot | luci-app-autoreboot | 定时重启 |
-| ttyd | luci-app-ttyd | 网页终端 |
-| AdGuardHome | luci-app-adguardhome | 广告过滤 DNS 服务器 |
-| lucky | luci-app-lucky | 端口转发 + 反向代理 + DDNS + Web服务 + 网络唤醒 |
-| ghboost | luci-app-ghboost | GitHub 访问优化（DoH 防污染解析 + 透明重定向） |
-| mini-diskmanager | luci-app-mini-diskmanager | 磁盘管理工具 |
-| smartdns | luci-app-smartdns | 本地 DNS 服务器，支持分组、分流、缓存与多上游并发查询 |
-| upnp | luci-app-upnp | UPnP IGD 和 PCP/NAT-PMP 服务 |
-| hd-idle | luci-app-hd-idle | 硬盘休眠 |
-| samba4 | luci-app-samba4 | 网络共享 |
-| tailscale | luci-app-tailscale | VPN异地组网 |
-| wzupdate | luci-app-wzupdate | 在线检查并更新固件，写入备份分区、重启生效，支持撤回 |
-
-> 内核侧已经具备 dae/daed 运行所需的 eBPF/BTF 条件；
->
-> 添加hook支持，以及所需安装源；
+| AdGuardHome | luci-app-adguardhome | 广告过滤 DNS 服务器（原生 :3001） |
+| OpenClash | luci-app-openclash | 代理客户端（旁路由兼容） |
+| Tailscale | luci-app-tailscale (v2.0.4) | VPN 异地组网，内置新版 LuCI 管理与核心在线更新 |
+| MaoFan | luci-app-maofan / luci-theme-maofan | 猫点饭面板与主题 |
+| Carbon | luci-theme-carbon (v1.2.6) | 默认主题，跟随浅色/深色模式 |
+| TN NetPorts | luci-app-tn-netports | NN6000 网口状态概览 |
 
 ## 目录结构
 

@@ -62,14 +62,6 @@ for _base in "$TREE/files" "$TREE/package/luci"; do
 		-exec chmod 0755 {} + 2>/dev/null || true
 done
 
-for _tgz in "$TREE/package/luci/smartdns"/smartdns-*.tar.gz \
-            "$TREE/package/luci/tailscale"/tailscale-*.tar.gz; do
-	[ -e "$_tgz" ] || continue
-	mkdir -p "$TREE/dl"
-	cp -f "$_tgz" "$TREE/dl/"
-	echo "  staged $(basename "$_tgz") into dl/"
-done
-
 printf '%s\n' "$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')" > "$TREE/files/etc/nn6000-build-time"
 chmod 0644 "$TREE/files/etc/nn6000-build-time"
 

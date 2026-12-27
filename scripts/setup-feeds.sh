@@ -39,18 +39,6 @@ GIT_TERMINAL_PROMPT=0 git clone --depth 1 --filter=blob:none --sparse \
 cp -r .openclash-src/applications/luci-app-openclash package/luci/luci-app-openclash
 rm -rf .openclash-src
 
-rm -rf package/ghboost
-GIT_TERMINAL_PROMPT=0 git clone --depth 1 \
-	https://github.com/wzdddyy/luci-app-ghboost.git \
-	package/ghboost
-rm -rf package/ghboost/.git package/ghboost/.github
-
-rm -rf package/luci/luci-app-wzupdate
-GIT_TERMINAL_PROMPT=0 git clone --depth 1 \
-	https://github.com/wzdddyy/luci-app-wzupdate.git \
-	package/luci/luci-app-wzupdate
-rm -rf package/luci/luci-app-wzupdate/.git package/luci/luci-app-wzupdate/.github
-
 for p in "$REPO_DIR"/patches/*.patch; do
 	patch -p1 -i "$p"
 done
@@ -65,9 +53,4 @@ if [ -f "$LUCI_ZH_PO" ]; then
 			printf '\nmsgid "%s"\nmsgstr "%s"\n' "$_msgid" "$_msgstr" >> "$LUCI_ZH_PO"
 		fi
 	done
-fi
-
-UPNP_ZH_PO=feeds/luci/applications/luci-app-upnp/po/zh_Hans/upnp.po
-if [ -f "$UPNP_ZH_PO" ]; then
-	sed -i '/^msgid "UPnP IGD & PCP"$/,/^msgstr /s/^msgstr .*/msgstr "端口映射"/' "$UPNP_ZH_PO"
 fi

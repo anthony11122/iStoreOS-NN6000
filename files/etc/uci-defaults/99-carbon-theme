@@ -1,0 +1,15 @@
+#!/bin/sh
+# Fresh installs use Carbon. Migrate the previous MaoFan/Bootstrap/Argon
+# defaults once, while preserving another theme selected by the user.
+marker="$(uci -q get luci.main.nn6000_carbon_theme)"
+[ "$marker" = carbon-v1 ] && exit 0
+uci -q get luci.themes.Carbon >/dev/null || uci -q get luci.main.mediaurlbase >/dev/null || exit 0
+current="$(uci -q get luci.main.mediaurlbase)"
+case "$current" in
+""|/luci-static/bootstrap|/luci-static/argon|/luci-static/maofan)
+	uci -q set luci.main.mediaurlbase=/luci-static/carbon
+	;;
+esac
+uci -q set luci.main.nn6000_carbon_theme=carbon-v1
+uci -q commit luci
+exit 0
