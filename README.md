@@ -4,15 +4,43 @@
 
 **固件下载**：见 [Releases](https://github.com/anthony11122/iStoreOS-NN6000/releases)，所有镜像均经构建后校验。
 
-## 镜像与分区
+## 刷机流程（先刷 GPT 分区，再刷固件）
 
-- **镜像**：按设备硬件版本选 `v1` / `v2`；`nowifi` 版本不带 Wi-Fi。
-  - `*-factory.bin`：首次刷机或从其他系统刷入。
-  - `*-sysupgrade.bin`：在本固件内升级（LuCI「系统 → 备份/升级」或命令行 `sysupgrade`）。
-- **分区（首次必刷）**：先写入 `partition/NN6000_UBOOT.bin`（4 GB eMMC 及以上，v1/v2 通用），再刷固件。分区表与注意事项见 [`partition/README.md`](partition/README.md)。
-  - 剩余空间自动分配：把 [`partition/userdata-autosize`](partition/userdata-autosize) 放到 `/tmp`，执行 `chmod +x /tmp/userdata-autosize && sh /tmp/userdata-autosize`（文本文件，下载时选「另存为」）。
-  - 注意：分区镜像里的 ART 是示例 MAC，刷入后需自行改回机器 MAC。
-- **只升级 U-Boot**：已刷过分区表时，只需把 `partition/uboot-ipq60xx-link_nn6000-261119_213729_b95b887.bin` 写入 `0:APPSBL`（支持热重启）。
+> ⚠️ 覆盖分区表会清空 eMMC 全部数据；先备份原厂分区（尤其 `0:ART` 里的 MAC 和无线校准数据）。刷机有风险，变砖自负。
+
+**第 1 步 · 进入 U-Boot Web 刷机界面**
+
+- 断电 → 按住 **RESET**（或原厂 Reboot/WPS 键）→ 上电，LED 闪烁 5 次后松开。
+- 电脑网线接任意网口（U-Boot 不分 LAN/WAN，支持 DHCP，一般无需手动固定 IP），浏览器访问 `http://192.168.1.1`。
+- 注意：不要把电脑和上级路由接在一起，避免 DHCP 干扰。
+
+**第 2 步 · 刷入 GPT 分区镜像（首次必刷）**
+
+- 在 U-Boot Web 的「**更新 IMG**」页上传 [`partition/NN6000_UBOOT.bin`](partition/NN6000_UBOOT.bin)（含完整 GPT 分区表 + uBootKit，v1/v2 通用，需 4 GB eMMC 及以上；写入后内核分区 32M ×2、固件分区 512M ×2、overlay `rootfs_data` 2 GiB）。
+- 分区镜像里的 `0:ART` 是示例 MAC，刷完需改回机器 MAC：用 [`partition/M+U修改工具 v1.0.1.exe`](partition/M%2BU%E4%BF%AE%E6%94%B9%E5%B7%A5%E5%85%B7%20v1.0.1.exe)（Windows）修改后重刷，或在系统内用 `dd` 写回备份的 ART。
+- 刷完断电重启，重新按第 1 步进入 U-Boot。
+
+**第 3 步 · 刷入固件**
+
+- 在「**更新固件**」页上传对应硬件版本的 `*-factory.bin`（v1 / v2，`nowifi` 版不带 Wi-Fi，不要混刷）。
+- 启动后访问 `http://192.168.100.1`，账号 `root`，密码空。
+
+**以后升级**：不需要再碰分区表，直接在 LuCI「系统 → 备份/升级」上传 `*-sysupgrade.bin`，或命令行 `sysupgrade /tmp/*.bin`。
+
+**只升级 U-Boot**（已刷过分区表，只想更新 uBootKit）：把 [`partition/uboot-ipq60xx-link_nn6000-261119_213729_b95b887.bin`](partition/uboot-ipq60xx-link_nn6000-261119_213729_b95b887.bin) 上传到设备 `/tmp`，确认分区后写入 `0:APPSBL`（详见 [`partition/README.md`](partition/README.md) 的「单独更新 U-Boot」）。
+
+## 扩容（eMMC 剩余空间）
+
+刷好分区后，eMMC 剩余空间默认闲置，两种用法任选：
+
+- **自动扩容（推荐）**：下载 [`partition/userdata-autosize`](partition/userdata-autosize)（文本文件，GitHub 打开显示内容，需右键「另存为」保存），上传到设备 `/tmp` 后执行：
+  ```sh
+  chmod +x /tmp/userdata-autosize && sh /tmp/userdata-autosize
+  ```
+  脚本自动完成：GPT 扩到磁盘末尾 → 新建 `UserData` 分区 → 格式化 ext4 → 挂载到 `/mnt/UserData` → 写入 fstab 开机自动挂载。完成标记写在 `/etc/.userdata_ready`，重复执行自动跳过；已有文件系统的分区不会被格式化。
+- **手动分区**：GPT 共 20 个条目，前 14 个已用，第 15 个之后为空槽，可用 `parted` / LuCI 磁盘工具直接新建分区。
+
+完整分区表、各分区作用和注意事项见 [`partition/README.md`](partition/README.md)。
 
 ## 登录与旁路由模式
 
