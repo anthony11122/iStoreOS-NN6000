@@ -61,6 +61,10 @@ GIT_TERMINAL_PROMPT=0 git clone --depth 1 --filter=blob:none --sparse \
 	applications/luci-app-sqm applications/luci-app-upnp applications/luci-app-package-manager)
 for app in luci-app-sqm luci-app-upnp luci-app-package-manager; do
 	cp -r "$TREE_OWL/applications/$app" "package/luci/$app"
+	# upstream Makefile uses ../../luci.mk (relative to feeds/luci/applications/<pkg>);
+	# inside package/luci/<pkg> resolve it via TOPDIR instead.
+	sed -i 's|^include \.\./\.\./luci\.mk$|include $(TOPDIR)/feeds/luci/luci.mk|' \
+		"package/luci/$app/Makefile"
 	done
 rm -rf "$TREE_OWL"
 
@@ -70,6 +74,8 @@ GIT_TERMINAL_PROMPT=0 git clone --depth 1 --filter=blob:none --sparse \
 	-b openwrt-25.12 https://github.com/immortalwrt/luci.git "$TREE_IWT"
 (cd "$TREE_IWT" && git sparse-checkout set applications/luci-app-autoreboot)
 cp -r "$TREE_IWT/applications/luci-app-autoreboot" package/luci/luci-app-autoreboot
+sed -i 's|^include \.\./\.\./luci\.mk$|include $(TOPDIR)/feeds/luci/luci.mk|' \
+	package/luci/luci-app-autoreboot/Makefile
 rm -rf "$TREE_IWT"
 
 # gdy666/luci-app-lucky: Lucky + its LuCI app
