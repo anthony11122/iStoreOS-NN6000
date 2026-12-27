@@ -23,7 +23,7 @@
 **第 3 步 · 刷入固件**
 
 - 在「**更新固件**」页上传对应硬件版本的 `*-factory.bin`（v1 / v2，`nowifi` 版不带 Wi-Fi，不要混刷）。
-- 启动后访问 `http://192.168.100.1`，账号 `root`，密码空。
+- 首次开机会自动把 eMMC 剩余空间建成 `UserData`（ext4，挂载 `/mnt/UserData`，见「扩容」）；启动后访问 `http://192.168.100.1`，账号 `root`，密码空。
 
 **以后升级**：不需要再碰分区表，直接在 LuCI「系统 → 备份/升级」上传 `*-sysupgrade.bin`，或命令行 `sysupgrade /tmp/*.bin`。
 
@@ -31,14 +31,15 @@
 
 ## 扩容（eMMC 剩余空间）
 
-刷好分区后，eMMC 剩余空间默认闲置，两种用法任选：
+**首次开机自动完成**（`files/etc/uci-defaults/99-userdata-autosize`）：GPT 扩到磁盘末尾 → 剩余空间建 `UserData` → 格式化 ext4 → 挂载 `/mnt/UserData` → 写入 fstab 持久化。已存在 `UserData` 或可用空间不足 64MiB 时跳过；标记 `/etc/.userdata_ready` 防重复。所需 `parted` / `e2fsprogs` / `blkid` 已内置（`config/nn6000.seed`）。
 
-- **自动扩容（推荐）**：下载 [`partition/userdata-autosize`](partition/userdata-autosize)（文本文件，GitHub 打开显示内容，需右键「另存为」保存），上传到设备 `/tmp` 后执行：
-  ```sh
-  chmod +x /tmp/userdata-autosize && sh /tmp/userdata-autosize
-  ```
-  脚本自动完成：GPT 扩到磁盘末尾 → 新建 `UserData` 分区 → 格式化 ext4 → 挂载到 `/mnt/UserData` → 写入 fstab 开机自动挂载。完成标记写在 `/etc/.userdata_ready`，重复执行自动跳过；已有文件系统的分区不会被格式化。
-- **手动分区**：GPT 共 20 个条目，前 14 个已用，第 15 个之后为空槽，可用 `parted` / LuCI 磁盘工具直接新建分区。
+已刷旧版固件想补做，或想自定义大小：下载 [`partition/userdata-autosize`](partition/userdata-autosize)（文本文件，需右键「另存为」），上传到设备 `/tmp`：
+
+```sh
+chmod +x /tmp/userdata-autosize && sh /tmp/userdata-autosize
+```
+
+也可用 `parted` / LuCI 磁盘工具手动建分区：GPT 共 20 个条目，前 14 个已用，第 15 个之后为空槽。
 
 完整分区表、各分区作用和注意事项见 [`partition/README.md`](partition/README.md)。
 
